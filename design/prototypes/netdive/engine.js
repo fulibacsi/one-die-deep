@@ -268,6 +268,7 @@ export function attempt(dive, approach) {
   if (mode(dive) !== 'ice' || !ATTACKS[approach]) return dive;
   const node = dive.rooms[dive.engaged];
   const { ice } = node;
+  const cyclesBefore = dive.cycles;
   const dice = Array.from({ length: dive.dice[approach] }, () => d6(dive));
   const count = dice.filter((die) => hits(dive, approach, die)).length;
   const outcome = OUTCOMES[count];
@@ -286,11 +287,13 @@ export function attempt(dive, approach) {
     say(dive, `${ATTACKS[approach]} fails.`);
   }
   if (count <= 1) {
+    dive.roll.struck = ice.counter;
     say(dive, `The ${ice.name} hits back: −${ice.counter} cycles.`);
     emit(dive, 'hurt', { amount: ice.counter });
     spend(dive, ice.counter);
   }
   spend(dive, 1);
+  dive.roll.spent = cyclesBefore - dive.cycles; // the roll itself, plus any hit back
   return dive;
 }
 

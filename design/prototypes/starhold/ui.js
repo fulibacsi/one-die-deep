@@ -103,6 +103,9 @@ function rollHtml() {
   const faces = r.dice.map((die, i) => dieHtml(die, r.hits[i] ? (die === r.aggression ? 'hit zd' : 'hit') : 'miss')).join('');
   const [tone, head, tail] = OUTCOME[r.outcome];
   let what = `<span class="what ${tone}">${N.ACTIONS[r.kind]}: ${head}</span><span class="note">${tail}</span>`;
+  const struck = r.struck ?? 0;
+  const cost = r.spent === 1 + struck ? `1 for the roll${struck ? `, ${struck} struck back` : ''}` : 'all you had left';
+  what += `<span class="note cost">−${r.spent} supply: ${cost}${r.unrest ? `. Unrest +${r.unrest}` : ''}</span>`;
   if (r.aggressionTo != null && r.aggressionTo !== r.aggression) what += `<span class="note">Aggression ${r.aggression} → ${r.aggressionTo}</span>`;
   return `<div class="result"><div class="dice">${faces}</div><div style="display:grid;gap:2px">${what}</div></div>`;
 }
@@ -129,7 +132,7 @@ function panelHtml() {
     // The buttons come first, so on a phone they sit right under the map.
     head = `<div class="title-row"><h2>${core ? 'The Precursor throneworld' : `The ${esc(s.name)}${s.rebel ? ' rebels' : ''}`}</h2><div class="layers" aria-label="Strength ${s.strength} of ${s.max}">${pips}</div></div>
       <div class="row">${button('purge', range(1, c.aggression))}${button('enslave', range(c.aggression, 6))}<button class="btn ghost small" type="button" data-act="recall">Recall</button></div>`;
-    actions = `<p class="note">Hits: 0 fail, 1 takes 1 strength, 2 take 1 clean, 3 take 2. On 0 or 1 hits, a purge draws fire (−${s.strike} supply), an enslavement stirs unrest (+${N.UNREST.fail} or +${N.UNREST.scrape}).</p><p class="note">${s.rebel ? 'Rebels can only be purged. Crush them and the world is yours again, purged.' : fate}</p>`;
+    actions = `<p class="note">Each roll costs 1 supply. Hits: 0 fail, 1 takes 1 strength, 2 take 1 clean, 3 take 2. On 0 or 1 hits, a purge also draws fire (${s.strike} more supply), an enslavement stirs unrest instead (+${N.UNREST.fail} or +${N.UNREST.scrape}).</p><p class="note">${s.rebel ? 'Rebels can only be purged. Crush them and the world is yours again, purged.' : fate}</p>`;
   } else if (m === 'explore') {
     head = `<h2>${here.kind === 'home' ? 'Homeworld' : 'In orbit'}</h2><p class="note">Tap a system to fly there. Flying through your own systems is free; any other system costs 1 supply.</p>`;
     actions = '<div class="row"><button class="btn ghost" type="button" data-act="recall">Recall the fleet</button></div>';

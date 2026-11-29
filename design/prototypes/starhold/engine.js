@@ -307,6 +307,7 @@ export function attempt(c, action) {
   if (mode(c) !== 'battle' || !allowed(c, action)) return c;
   const sys = c.rooms[c.engaged];
   const { species } = sys;
+  const supplyBefore = c.supply;
   const dice = Array.from({ length: c.dice[action] }, () => d6(c.p));
   const marks = dice.map((die) => hits(c, action, die));
   const count = marks.filter(Boolean).length;
@@ -327,15 +328,18 @@ export function attempt(c, action) {
   }
   // Gone badly: a purge draws fire, an enslavement stirs unrest.
   if (count <= 1 && action === 'purge') {
+    c.roll.struck = species.strike;
     say(c, `The ${species.name} strike back: −${species.strike} supply.`);
     emit(c, 'hurt', { amount: species.strike });
     spend(c, species.strike);
   } else if (count <= 1) {
     const n = count === 0 ? UNREST.fail : UNREST.scrape;
+    c.roll.unrest = n;
     say(c, `Word spreads of your slavers: unrest +${n}.`);
     raiseUnrest(c.p, n, c);
   }
   spend(c, 1);
+  c.roll.spent = supplyBefore - c.supply; // the roll itself, plus any strike back
   return c;
 }
 
