@@ -1,5 +1,5 @@
 import * as N from './engine.js';
-import { dieHtml, neighbors, spin, store } from '../shared/dice.js';
+import { dieHtml, key, neighbors, spin, store } from '../shared/dice.js';
 import { JUMP_BEYOND, flyFleet, starmapSvg } from './starmap.js';
 import * as S from '../../../src/sound.js';
 
@@ -260,6 +260,16 @@ screen.addEventListener('keydown', (e) => {
     e.preventDefault();
     travel(room.dataset.room);
   }
+});
+
+// Arrow keys move to the next system that way, as in the main game.
+const MOVES = { ArrowUp: [0, -1], ArrowRight: [1, 0], ArrowDown: [0, 1], ArrowLeft: [-1, 0] };
+document.addEventListener('keydown', (e) => {
+  const step = MOVES[e.key];
+  if (!step || !campaign || N.mode(campaign) !== 'explore' || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+  e.preventDefault();
+  const { x, y } = campaign.rooms[campaign.pos];
+  travel(key(x + step[0], y + step[1]));
 });
 
 for (const type of ['pointerdown', 'keydown']) document.addEventListener(type, () => S.unlock(), { capture: true });
