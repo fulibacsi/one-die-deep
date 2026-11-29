@@ -1,6 +1,6 @@
 import * as N from './engine.js';
 import { dieHtml, neighbors, spin, store } from '../shared/dice.js';
-import { starmapSvg } from './starmap.js';
+import { JUMP_BEYOND, flyFleet, starmapSvg } from './starmap.js';
 import * as S from '../../../src/sound.js';
 
 const SAVE = 'starhold:v2'; // v2 adds unrest; v1 saves don't carry over
@@ -199,17 +199,21 @@ async function show(fn) {
   }
 }
 
-// Flies to a system one move at a time, and stops if a move leads into
-// anything but more flying.
+// Flies to a system: straight there, or a jump for a long route. The route
+// only passes systems you hold, where nothing happens, so the moves are made
+// on arrival and only the last one's events are shown.
 async function travel(k) {
   const steps = campaign && N.route(campaign, k);
   if (busy || !steps) return;
   busy = true;
-  for (const [i, step] of steps.entries()) {
-    if (i) await new Promise((resolve) => setTimeout(resolve, 160));
-    await show((c) => N.move(c, step));
-    if (campaign.pos !== step || N.mode(campaign) !== 'explore') break;
-  }
+  if (steps.length > JUMP_BEYOND) S.play('descend');
+  await flyFleet(document.querySelector('.campaign .map svg'), campaign.rooms, campaign.pos, k, steps.length);
+  await show((c) => {
+    for (const step of steps) {
+      N.move(c, step);
+      if (c.pos !== step || N.mode(c) !== 'explore') break;
+    }
+  });
   busy = false;
 }
 

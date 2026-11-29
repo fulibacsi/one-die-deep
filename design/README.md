@@ -270,6 +270,20 @@ moment and planets carry on instead of jumping back. With reduced motion
 everything stands still. STARHOLD draws this with its own renderer,
 `prototypes/starhold/starmap.js`; the other prototypes keep the shared map view.
 
+### 2026-11-29: STARHOLD flights and jumps
+
+The owner asked for the fleet to fly between systems in a straight line, and to
+jump with a jump-drive animation when the target is more than 3 away. Distance
+is counted in systems along the route, the same route travel always used. A
+route of up to 3 is a straight flight, about 0.3 seconds per cell, at most 0.9
+seconds. A longer route is a jump: the ship streaks away in a flash, a trail
+crosses the map, and it reappears in a flash, in 0.6 seconds. Either way the
+ship leaves from where it is on its orbit and arrives where its orbit there will
+have it. The rules haven't changed: flying through your own systems is still
+free, and the straight line is just how the trip is drawn. With reduced motion
+the fleet simply appears. The threshold is `JUMP_BEYOND` in
+`prototypes/starhold/starmap.js`.
+
 ### 2026-11-27: would a bigger die change One Die Deep?
 
 The owner asked whether a d10, d12 or d20 would change the game dramatically.

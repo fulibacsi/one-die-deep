@@ -110,6 +110,11 @@ body {
 .map .wreck { fill: none; stroke: var(--fg); stroke-width: 2.5; stroke-linecap: round; }
 .map .fleet-path { fill: none; stroke: var(--accent); stroke-width: 1.2; stroke-dasharray: 2 4; opacity: 0.8; }
 .map .ship { fill: var(--accent); }
+/* In flight: the fleet leaves its orbit, drawn on its own over the map. */
+.map svg.in-flight .fleet { visibility: hidden; }
+.map .flier { fill: var(--accent); }
+.map .jump-flash { fill: none; stroke: var(--accent); stroke-width: 3; }
+.map .jump-trail { stroke: var(--accent); stroke-width: 2.5; stroke-linecap: round; fill: none; }
 /* Orbits turn about the star: each group's box is centered on it. Reduced
    motion stops them where they are (base.css turns animations off). */
 .map .spin { transform-box: fill-box; transform-origin: center; animation-name: orbit; animation-timing-function: linear; animation-iteration-count: infinite; }
