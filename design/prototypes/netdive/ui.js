@@ -1,5 +1,5 @@
 import * as N from './engine.js';
-import { dieHtml, spin, store } from '../shared/dice.js';
+import { dieHtml, key, spin, store } from '../shared/dice.js';
 import { mapSvg, neighbors } from '../shared/map-view.js';
 import * as S from '../../../src/sound.js';
 
@@ -256,6 +256,16 @@ screen.addEventListener('keydown', (e) => {
     e.preventDefault();
     travel(room.dataset.room);
   }
+});
+
+// Arrow keys move to the next node that way, as in the main game.
+const MOVES = { ArrowUp: [0, -1], ArrowRight: [1, 0], ArrowDown: [0, 1], ArrowLeft: [-1, 0] };
+document.addEventListener('keydown', (e) => {
+  const step = MOVES[e.key];
+  if (!step || !dive || N.mode(dive) !== 'explore' || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+  e.preventDefault();
+  const { x, y } = dive.rooms[dive.pos];
+  travel(key(x + step[0], y + step[1]));
 });
 
 for (const type of ['pointerdown', 'keydown']) document.addEventListener(type, () => S.unlock(), { capture: true });
