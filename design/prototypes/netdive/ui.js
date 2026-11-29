@@ -116,6 +116,9 @@ function rollHtml() {
     faces = r.dice.map((die, i) => dieHtml(die, r.hits[i] ? (r.zeroDays.includes(die) ? 'hit zd' : 'hit') : 'miss')).join('');
     const [tone, head, tail] = OUTCOME[r.outcome];
     what = `<span class="what ${tone}">${N.ATTACKS[r.kind]}: ${head}</span><span class="note">${tail}</span>`;
+    const struck = r.struck ?? 0;
+    const cost = r.spent === 1 + struck ? `1 for the roll${struck ? `, ${struck} hit back` : ''}` : 'all you had left';
+    what += `<span class="note cost">−${r.spent} cycle${r.spent === 1 ? '' : 's'}: ${cost}</span>`;
     if (r.biasTo != null && r.biasTo !== r.bias) what += `<span class="note">Bias ${r.bias} → ${r.biasTo}</span>`;
   }
   return `<div class="result"><div class="dice">${faces}</div><div style="display:grid;gap:2px">${what}</div></div>`;
@@ -132,7 +135,7 @@ function panelHtml() {
     const button = (id, faces) =>
       `<button class="btn attack" type="button" data-act="${id}"><span>${N.ATTACKS[id]} · ${dice(dive.dice[id])}</span><small>a die hits on ${[faces, ...N.zeroDays(dive)].filter((f) => f !== 'never').join(' or ')}</small></button>`;
     head = `<h2>${esc(ice.name)}</h2><div class="layers" aria-label="${ice.layers} of ${ice.max} layers left">${pips}</div>
-      <p class="note">Hits: 0 fail, 1 strips a layer, both hit back −${ice.counter}. 2 strip a layer clean, 3 strip two.</p>`;
+      <p class="note">Each roll costs 1 cycle. Hits: 0 fail, 1 strips a layer, and both mean it hits back for ${ice.counter} more. 2 strip a layer clean, 3 strip two.</p>`;
     actions = `<div class="row">${button('break', range(1, dive.bias - 1))}${button('spoof', range(dive.bias + 1, 6))}</div>`;
   } else if (m === 'explore') {
     head = `<h2>${here.kind === 'uplink' ? 'Uplink to the next layer' : 'Node clear'}</h2><p class="note">Tap a node to go there. Moving through nodes you've been to is free; a new node costs a cycle.</p>`;
